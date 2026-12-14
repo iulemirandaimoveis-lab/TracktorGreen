@@ -1,18 +1,45 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="TRACKTOR GREEN — Máquinas autônomas, híbridas e inteligentes para operações territoriais. Território. Tecnologia. Controle." />
-    <meta name="theme-color" content="#121212" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>TRACKTOR GREEN — Território. Tecnologia. Controle.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,700;1,900&family=Barlow:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <meta name="description" content="TRACKTOR GREEN — Máquinas autônomas, híbridas e inteligentes para operações territoriais. Telemetria em tempo real, controle remoto e semi-autônomo para usinas solares, obras, agro, municípios e indústria." />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="canonical" href="https://tracktor-green.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="TRACKTOR GREEN" />
+    <meta property="og:url" content="https://tracktor-green.vercel.app/" />
+    <meta property="og:title" content="TRACKTOR GREEN — Máquinas inteligentes para controle territorial" />
+    <meta property="og:description" content="Equipamentos robustos, conectados e preparados para operações remotas. Telemetria em tempo real e controle semi-autônomo." />
+    <meta property="og:image" content="https://tracktor-green.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // aplica o tema antes do primeiro paint (evita flash)
+      try {
+        var t = localStorage.getItem('tg-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "TRACKTOR GREEN",
+        "url": "https://tracktor-green.vercel.app/",
+        "logo": "https://tracktor-green.vercel.app/favicon.svg",
+        "slogan": "Território. Tecnologia. Controle.",
+        "description": "Máquinas autônomas, híbridas e inteligentes para operações territoriais."
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Ative o JavaScript para navegar pelo site da TRACKTOR GREEN.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

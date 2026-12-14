@@ -1,5 +1,4 @@
 import { useId } from 'react'
-import { useTheme } from '../context/ThemeContext'
 
 /**
  * TGSymbol — exact brand mark
@@ -7,10 +6,8 @@ import { useTheme } from '../context/ThemeContext'
  * Transparent background — adapts to any surface
  */
 export function TGSymbol({ size = 48, className = '' }) {
-  const { theme } = useTheme()
   const uid = useId()
   const clipId = `tg-sym-clip-${uid.replace(/:/g, '')}`
-  const barColor = theme === 'dark' ? '#FFFFFF' : '#1A1A1A'
   const h = Math.round(size * (48 / 70))
 
   return (
@@ -30,9 +27,9 @@ export function TGSymbol({ size = 48, className = '' }) {
       </defs>
       <g clipPath={`url(#${clipId})`}>
         {/* Bar 1 — upper track */}
-        <rect x="-5" y="8" width="85" height="13" fill={barColor} />
+        <rect x="-5" y="8" width="85" height="13" style={{ fill: 'var(--tg-logo-bar)' }} />
         {/* Bar 2 — lower track */}
-        <rect x="-5" y="26" width="85" height="13" fill={barColor} />
+        <rect x="-5" y="26" width="85" height="13" style={{ fill: 'var(--tg-logo-bar)' }} />
         {/* Green territory block — bottom right */}
         <rect x="32" y="33" width="50" height="22" fill="#4CAF50" />
       </g>
@@ -45,8 +42,6 @@ export function TGSymbol({ size = 48, className = '' }) {
  * variant: 'horizontal' | 'stacked' | 'symbol'
  */
 export default function Logo({ className = '', size = 'md', variant = 'horizontal' }) {
-  const { theme } = useTheme()
-
   const cfg = {
     xs:  { iconW: 28, title: '16px', sub: '7px',  gap: '8px'  },
     sm:  { iconW: 34, title: '19px', sub: '7px',  gap: '9px'  },
@@ -56,10 +51,10 @@ export default function Logo({ className = '', size = 'md', variant = 'horizonta
   }
   const c = cfg[size] || cfg.md
 
-  const isDark = theme === 'dark'
-  const textColor = isDark ? '#FFFFFF' : '#1A1A1A'
-  const greenColor = isDark ? '#4CAF50' : '#2E7A1E'
-  const taglineColor = isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.38)'
+  // cores via CSS vars: o logo acompanha o tema do contêiner (ex.: navbar sobre o hero escuro)
+  const textColor = 'var(--tg-logo-text)'
+  const greenColor = 'var(--tg-logo-green)'
+  const taglineColor = 'var(--tg-logo-tagline)'
 
   const wordmark = (
     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1, gap: '1px' }}>

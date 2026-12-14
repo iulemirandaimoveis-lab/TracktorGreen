@@ -1,16 +1,46 @@
-# React + Vite
+# TRACKTOR GREEN — site institucional
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Território. Tecnologia. Controle.** Site da TRACKTOR GREEN: máquinas autônomas, híbridas e inteligentes para
+operações territoriais (usinas solares, obras, agro, municípios, indústria e infraestrutura).
 
-Currently, two official plugins are available:
+Produção: https://tracktor-green.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Destaques
 
-## React Compiler
+| Recurso | Implementação |
+|---|---|
+| Hero com **gêmeo digital do território** em 3D: relevo topográfico, varredura LiDAR, rota e máquina autônoma | three.js + React Three Fiber, shader GLSL procedural (sem assets) |
+| Painel de telemetria simulando dados ao vivo (horas, combustível, temperatura, eficiência, posição) | estado derivado determinístico, sem efeitos no render |
+| Catálogo de 10 equipamentos com filtros e ficha técnica em modal | React |
+| Tema claro/escuro com preferência do sistema, sem flash, e seções que mantêm o tema escuro (hero) | CSS custom properties com escopo `data-theme` |
+| Tipografia cinética, contadores, barra de progresso, smooth scroll | Motion + Lenis |
+| Formulário com validação e envio real em cascata | endpoint → WhatsApp → e-mail |
+| SEO | Open Graph, Twitter Card, JSON-LD Organization, canonical, sitemap, robots |
+| Performance e acessibilidade | 3D em chunk sob demanda e pausado fora da tela, fontes self-hosted, `prefers-reduced-motion`, fallback sem WebGL |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Stack:** Vite 8 · React 19 · Tailwind CSS 4 · three.js / R3F 9 · Motion 12 · Lenis · lucide-react.
 
-## Expanding the ESLint configuration
+## Rodando
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+```
+
+## Configuração do formulário
+
+Copie `.env.example` para `.env` (ou configure as variáveis no Vercel):
+
+- `VITE_FORM_ENDPOINT` — recebe `POST` JSON (CRM, Make, n8n, Formspree).
+- `VITE_WHATSAPP` — número comercial com DDI, só dígitos. Usado se não houver endpoint.
+- `VITE_CONTACT_EMAIL` — fallback via `mailto:`.
+
+Sem nenhuma variável, o formulário abre o cliente de e-mail com a mensagem preenchida.
+
+## Pendências de conteúdo (decisão do negócio)
+
+- Substituir as imagens de banco (Unsplash) por fotos reais dos equipamentos — hoje algumas não correspondem ao modelo.
+- Validar especificações técnicas, números de catálogo e SLAs prometidos (ex.: "retorno em até 4 horas úteis").
+- Definir domínio próprio e atualizar `canonical`, `og:url`, `sitemap.xml`.
