@@ -1,4 +1,19 @@
 @import "tailwindcss";
+@import "@fontsource/barlow/300.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow-condensed/400.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/barlow-condensed/900.css";
+@import "@fontsource/barlow-condensed/900-italic.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource/raleway/500.css";
+@import "@fontsource/raleway/700.css";
 
 @theme {
   --color-tg-black: #121212;
@@ -13,13 +28,14 @@
   --color-tg-white: #F0F0F0;
   --color-tg-orange: #FF8A00;
 
-  --font-display: "Barlow Condensed", "Raleway", sans-serif;
+  --font-display: "Barlow Condensed", sans-serif;
   --font-body: "Barlow", sans-serif;
   --font-mono: "Space Mono", monospace;
 }
 
 /* ── THEME VARIABLES ── */
-:root {
+:root, [data-theme="dark"] {
+  color-scheme: dark;
   --tg-bg0: #0A0A0A;
   --tg-bg1: #0F0F0F;
   --tg-bg2: #141414;
@@ -49,6 +65,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --tg-bg0: #F0F2F0;
   --tg-bg1: #FAFAFA;
   --tg-bg2: #FFFFFF;
@@ -76,30 +93,37 @@
   --tg-ticker-color: rgba(46,122,30,0.6);
 }
 
-/* Transition on theme switch */
-*, *::before, *::after {
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-/* but NOT on elements where transition would look bad */
-button, a, [class*="card-lift"], [class*="tg-parallelogram"] {
-  transition: none;
+/*
+ * IMPORTANTE: o reset fica dentro de @layer base. Um reset "solto"
+ * (`* { margin:0; padding:0 }`) tem prioridade sobre as utilities do
+ * Tailwind v4 (que vivem em @layer utilities) e anulava px-*, mx-auto, py-*, gap etc.
+ * O preflight do Tailwind já cobre box-sizing/margin/padding.
+ */
+@layer base {
+  html { scroll-behavior: auto; }
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* transição suave apenas durante a troca de tema (classe aplicada por ~400ms) */
+html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease !important;
+}
 
-html { scroll-behavior: smooth; }
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 body {
   background-color: var(--tg-bg0);
   color: var(--tg-text0);
   font-family: "Barlow", sans-serif;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
 #root { width: 100%; }
 
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #121212; }
+::-webkit-scrollbar-track { background: var(--tg-bg0); }
 ::-webkit-scrollbar-thumb { background: #2D5A36; border-radius: 2px; }
 
 .scanline-grid {
@@ -273,3 +297,9 @@ body {
   pointer-events: none;
   border-radius: inherit;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-inner, .blink, .map-dot, .card-shimmer::after { animation: none !important; }
+  .section-fade { opacity: 1; transform: none; }
+}
+section[id] { scroll-margin-top: 64px; }

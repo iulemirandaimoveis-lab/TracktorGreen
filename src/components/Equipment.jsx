@@ -295,6 +295,8 @@ function EquipmentCard({ eq, onSelect }) {
       <div className="relative h-44 overflow-hidden" style={{ background: '#0C0F0C' }}>
         <img
           src={eq.img}
+          decoding="async"
+          onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
           alt={eq.name}
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
           style={{ filter: 'brightness(0.7) saturate(0.6)' }}
@@ -430,6 +432,7 @@ function EquipmentModal({ eq, onClose }) {
       onClick={onClose}
     >
       <div
+        data-lenis-prevent
         className="w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         style={{
           background: 'var(--tg-bg2)',
@@ -442,6 +445,8 @@ function EquipmentModal({ eq, onClose }) {
         <div className="relative h-64 overflow-hidden">
           <img
             src={eq.img}
+            decoding="async"
+            onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
             alt={eq.name}
             className="w-full h-full object-cover"
             style={{ filter: 'brightness(0.6) saturate(0.5)' }}

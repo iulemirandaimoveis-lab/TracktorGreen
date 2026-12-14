@@ -27,6 +27,35 @@ const OPERATION_TYPES = [
   'Outro',
 ]
 
+const FORM_ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || ''
+const WHATSAPP = (import.meta.env.VITE_WHATSAPP || '').replace(/\D/g, '')
+const EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'contato@tracktorgreen.com.br'
+
+/** Envio em cascata: endpoint (CRM/automação) → WhatsApp comercial → e-mail */
+async function submitLead(data) {
+  if (FORM_ENDPOINT) {
+    const r = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ ...data, source: 'site-tracktorgreen' }),
+    })
+    if (!r.ok) throw new Error(String(r.status))
+    return
+  }
+  const text = [
+    `Solicitação ${data.protocol} — TRACKTOR GREEN`,
+    `Nome: ${data.name}${data.company ? ` (${data.company})` : ''}`,
+    data.operation && `Operação: ${data.operation}`,
+    data.equipment && `Equipamento: ${data.equipment}`,
+    data.message && `Mensagem: ${data.message}`,
+    `Contato: ${data.whatsapp}${data.email ? ` · ${data.email}` : ''}`,
+  ].filter(Boolean).join('\n')
+  const url = WHATSAPP
+    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`
+    : `mailto:${EMAIL}?subject=${encodeURIComponent(`Proposta ${data.protocol}`)}&body=${encodeURIComponent(text)}`
+  window.open(url, '_blank', 'noopener')
+}
+
 const INITIAL = {
   name: '', company: '', whatsapp: '', email: '',
   operation: '', equipment: '', message: '',
@@ -36,6 +65,8 @@ export default function Contact() {
   const [form, setForm] = useState(INITIAL)
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [protocol, setProtocol] = useState('')
+  const [error, setError] = useState('')
   const ref = useRef(null)
 
   useEffect(() => {
@@ -53,10 +84,27 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
+    if (!form.name.trim() || form.whatsapp.replace(/\D/g, '').length < 10) {
+      setError('Informe nome e WhatsApp com DDD.')
+      return
+    }
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) {
+      setError('E-mail inválido.')
+      return
+    }
+    const id = `TG-${Date.now().toString(36).toUpperCase().slice(-6)}`
     setLoading(true)
-    await new Promise((r) => setTimeout(r, 1200))
-    setLoading(false)
-    setSent(true)
+    try {
+      await submitLead({ ...form, protocol: id })
+      setProtocol(id)
+      setSent(true)
+      setForm(INITIAL)
+    } catch {
+      setError('Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -171,7 +219,7 @@ export default function Contact() {
 
           <div className="lg:col-span-2">
             {sent ? (
-              <SuccessState onReset={() => { setForm(INITIAL); setSent(false) }} />
+              <SuccessState protocol={protocol} onReset={() => { setForm(INITIAL); setSent(false) }} />
             ) : (
               <form
                 onSubmit={handleSubmit}
@@ -251,6 +299,12 @@ export default function Contact() {
                   onChange={handleChange}
                   placeholder="Área aproximada, frequência de operação, desafios atuais, número de equipamentos desejado..."
                 />
+
+                {error && (
+                  <p role="alert" style={{ fontFamily: 'Space Mono', fontSize: '10px', color: 'var(--tg-orange)', letterSpacing: '0.05em' }}>
+                    {error}
+                  </p>
+                )}
 
                 <button
                   type="submit"
@@ -438,7 +492,7 @@ function ContactInfoCard({ icon: Icon, title, value, sub, color }) {
   )
 }
 
-function SuccessState({ onReset }) {
+function SuccessState({ protocol, onReset }) {
   return (
     <div
       className="flex flex-col items-center justify-center text-center py-20 px-8"
@@ -469,7 +523,7 @@ function SuccessState({ onReset }) {
         em até 4 horas úteis com a análise da sua operação.
       </p>
       <p style={{ fontFamily: 'Space Mono', fontSize: '9px', color: 'var(--tg-green)', letterSpacing: '0.15em', marginBottom: '24px' }}>
-        PROTOCOLO: TG-{Date.now().toString().slice(-8)}
+        PROTOCOLO: {protocol}
       </p>
       <button
         onClick={onReset}

@@ -1,5 +1,14 @@
-import { ChevronDown, Zap, ArrowRight, MapPin, Wifi, Thermometer } from 'lucide-react'
-import Logo from './Logo'
+import { ChevronDown, Zap, ArrowRight, MapPin } from 'lucide-react'
+import { motion } from 'motion/react'
+import HeroBackdrop from './HeroBackdrop'
+import CountUp from './CountUp'
+
+const EASE = [0.22, 1, 0.36, 1]
+const rise = (i) => ({
+  initial: { y: '105%' },
+  animate: { y: '0%' },
+  transition: { duration: 1.1, ease: EASE, delay: 0.2 + i * 0.09 },
+})
 
 export default function Hero() {
   const scrollTo = (id) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' })
@@ -7,38 +16,31 @@ export default function Hero() {
   return (
     <section
       id="hero"
+      data-theme="dark"
       className="relative min-h-screen flex flex-col overflow-hidden"
-      style={{ background: 'var(--tg-bg0)' }}
+      style={{ background: 'var(--tg-bg0)', color: 'var(--tg-text0)' }}
     >
-      {/* BG image */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=1800&q=80')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center 40%',
-          filter: 'brightness(0.25) saturate(0.3)',
-        }}
-      />
+      {/* Gêmeo digital do território (WebGL) — fallback em imagem */}
+      <HeroBackdrop />
 
       {/* Scanline grid overlay */}
       <div
-        className="absolute inset-0 z-10 scanline-grid"
-        style={{ opacity: 0.6 }}
+        className="absolute inset-0 z-10 scanline-grid pointer-events-none"
+        style={{ opacity: 0.35 }}
       />
 
       {/* Gradient: left heavy, fading right */}
       <div
-        className="absolute inset-0 z-10"
+        className="absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
-            'linear-gradient(105deg, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.9) 45%, rgba(10,10,10,0.4) 75%, rgba(10,10,10,0.05) 100%)',
+            'linear-gradient(100deg, rgba(10,10,10,0.94) 0%, rgba(10,10,10,0.78) 38%, rgba(10,10,10,0.18) 68%, rgba(10,10,10,0) 100%)',
         }}
       />
 
       {/* Bottom gradient */}
       <div
-        className="absolute bottom-0 left-0 right-0 z-10 h-48"
+        className="absolute bottom-0 left-0 right-0 z-10 h-48 pointer-events-none"
         style={{ background: 'linear-gradient(to top, var(--tg-bg0), transparent)' }}
       />
 
@@ -53,15 +55,15 @@ export default function Hero() {
       />
 
       {/* Live badges — top right */}
-      <div className="absolute top-20 right-5 lg:right-10 z-20 flex flex-col gap-1.5">
+      <div className="absolute top-20 right-5 lg:right-10 z-20 hidden md:flex flex-col gap-1.5">
         <LiveBadge dot="#4CAF50" label="SISTEMA ATIVO" blink />
         <LiveBadge dot="#FF8A00" label="TELEMETRIA ON" blink />
         <LiveBadge dot="#4CAF50" label="GPS LINKADO" />
       </div>
 
       {/* Main content */}
-      <div className="relative z-20 flex-1 flex items-center max-w-7xl mx-auto px-5 lg:px-8 w-full pt-28 pb-20">
-        <div className="max-w-2xl">
+      <div className="relative z-20 flex-1 flex items-center max-w-7xl mx-auto px-5 lg:px-8 w-full pt-28 pb-20 pointer-events-none">
+        <div className="max-w-2xl pointer-events-auto">
 
           {/* Category chip */}
           <div className="flex items-center gap-3 mb-8">
@@ -117,13 +119,13 @@ export default function Hero() {
               marginBottom: '24px',
             }}
           >
-            Máquinas
-            <br />
-            <span style={{ color: '#4CAF50' }}>Inteligentes</span>
-            <br />
-            para Controle
-            <br />
-            Territorial
+            {['Máquinas', 'Inteligentes', 'para Controle', 'Territorial'].map((line, i) => (
+              <span key={line} className="block overflow-hidden" style={{ paddingBottom: '0.04em' }}>
+                <motion.span className="block" style={i === 1 ? { color: '#4CAF50' } : undefined} {...rise(i)}>
+                  {line}
+                </motion.span>
+              </span>
+            ))}
           </h1>
 
           {/* Brand track divider */}
@@ -266,7 +268,7 @@ function HeroMetric({ value, label, sub }) {
           lineHeight: 1,
         }}
       >
-        {value}
+        <CountUp value={value} />
       </div>
       <div style={{ fontFamily: '"Space Mono"', fontSize: '8px', color: '#4CAF50', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '3px' }}>
         {label}

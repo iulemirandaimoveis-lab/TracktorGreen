@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Wifi, Thermometer, Zap, AlertTriangle,
-  Activity, MapPin, Settings, BarChart3,
+  Wifi, AlertTriangle,
+  Activity, MapPin, BarChart3,
   CheckCircle2, Clock, Fuel, Wrench
 } from 'lucide-react'
 
@@ -21,6 +21,23 @@ const ALERTS = [
   { level: 'ok', msg: 'SAG600-01 — Ciclo diário concluído', time: '3h' },
 ]
 
+/** ruído determinístico — simulação "ao vivo" sem efeitos colaterais no render */
+const wave = (seed, t) => Math.sin(t * 0.9 + seed * 12.9898) * 0.5 + Math.sin(t * 0.37 + seed * 4.1) * 0.5
+
+function liveFleet(tick) {
+  return FLEET.map((u, i) => {
+    if (u.status === 'maintenance') return u
+    const w = wave(i + 1, tick)
+    return {
+      ...u,
+      hours: (parseFloat(u.hours) + tick * 0.0042).toFixed(1),
+      fuel: Math.max(5, Math.round(u.fuel - (tick % 250) * 0.08 + w * 1.5)),
+      temp: Math.round(u.temp + w * 3),
+      efficiency: Math.min(99, Math.max(40, Math.round(u.efficiency + w * 2.5))),
+    }
+  })
+}
+
 export default function Telemetry() {
   const ref = useRef(null)
   const [tick, setTick] = useState(0)
@@ -35,11 +52,17 @@ export default function Telemetry() {
   }, [])
 
   useEffect(() => {
-    const interval = setInterval(() => setTick((t) => t + 1), 3000)
+    const interval = setInterval(() => setTick((t) => t + 1), 1500)
     return () => clearInterval(interval)
   }, [])
 
-  const onlineCount = FLEET.filter((f) => f.status === 'online').length
+  const fleet = useMemo(() => liveFleet(tick), [tick])
+  const onlineCount = fleet.filter((f) => f.status === 'online').length
+  const active = fleet.filter((f) => f.status !== 'maintenance')
+  const totalHours = Math.round(fleet.reduce((a, f) => a + parseFloat(f.hours), 0))
+  const avgEff = Math.round(active.reduce((a, f) => a + f.efficiency, 0) / active.length)
+  const consumption = (5.9 + wave(9, tick) * 0.4).toFixed(1)
+  const [now] = useState(() => new Date().toLocaleDateString('pt-BR'))
 
   return (
     <section
@@ -101,7 +124,7 @@ export default function Telemetry() {
             </div>
             <div className="flex items-center gap-4">
               <span style={{ fontFamily: 'Space Mono', fontSize: '9px', color: 'var(--tg-text3)' }}>
-                {new Date().toLocaleDateString('pt-BR')} — LIVE
+                {now} — LIVE
               </span>
               <Wifi size={12} color="var(--tg-green)" />
             </div>
@@ -116,10 +139,10 @@ export default function Telemetry() {
             >
               {/* KPI row */}
               <div className="grid grid-cols-2 gap-2">
-                <KpiCard icon={Activity} label="UNID. ONLINE" value={`${onlineCount}/${FLEET.length}`} color="#4CAF50" />
-                <KpiCard icon={Clock} label="HORAS TOTAIS" value="1576h" color="#4CAF50" />
-                <KpiCard icon={Fuel} label="CONS. MÉDIO" value="6.2L/h" color="#FF8A00" />
-                <KpiCard icon={BarChart3} label="EFICIÊNCIA" value="86%" color="#4CAF50" />
+                <KpiCard icon={Activity} label="UNID. ONLINE" value={`${onlineCount}/${fleet.length}`} color="#4CAF50" />
+                <KpiCard icon={Clock} label="HORAS TOTAIS" value={`${totalHours}h`} color="#4CAF50" />
+                <KpiCard icon={Fuel} label="CONS. MÉDIO" value={`${consumption}L/h`} color="#FF8A00" />
+                <KpiCard icon={BarChart3} label="EFICIÊNCIA" value={`${avgEff}%`} color="#4CAF50" />
               </div>
 
               {/* Efficiency bar */}
@@ -128,12 +151,12 @@ export default function Telemetry() {
                   <span style={{ fontFamily: 'Space Mono', fontSize: '9px', color: 'var(--tg-text3)', letterSpacing: '0.1em' }}>
                     EFICIÊNCIA DA FROTA
                   </span>
-                  <span style={{ fontFamily: 'Space Mono', fontSize: '9px', color: 'var(--tg-green)' }}>86%</span>
+                  <span style={{ fontFamily: 'Space Mono', fontSize: '9px', color: 'var(--tg-green)' }}>{avgEff}%</span>
                 </div>
                 <div style={{ height: '4px', background: 'var(--tg-bg3)', borderRadius: '2px' }}>
                   <div
                     className="bar-animate"
-                    style={{ height: '4px', width: '86%', background: 'linear-gradient(to right, var(--tg-green-mid), var(--tg-green))', borderRadius: '2px' }}
+                    style={{ height: '4px', width: `${avgEff}%`, transition: 'width 1.2s ease', background: 'linear-gradient(to right, var(--tg-green-mid), var(--tg-green))', borderRadius: '2px' }}
                   />
                 </div>
               </div>
@@ -198,7 +221,7 @@ export default function Telemetry() {
                   STATUS DA FROTA
                 </span>
                 <div className="flex flex-col gap-1">
-                  {FLEET.map((unit) => (
+                  {fleet.map((unit) => (
                     <FleetRow key={unit.id} unit={unit} />
                   ))}
                 </div>
@@ -232,7 +255,7 @@ export default function Telemetry() {
                   CONSUMO ENERGÉTICO
                 </span>
                 <div className="flex flex-col gap-2">
-                  {FLEET.filter((f) => f.status !== 'maintenance').map((f) => (
+                  {active.map((f) => (
                     <FuelBar key={f.id} unit={f} />
                   ))}
                 </div>
@@ -347,14 +370,19 @@ function MapDisplay({ tick }) {
         <polyline points="0,120 80,100 150,115 250,90 350,110 450,95 500,105" stroke="rgba(76,175,80,0.35)" strokeWidth="1" fill="none" />
       </svg>
 
-      {units.map((u, i) => (
+      {units.map((u, i) => {
+        const moving = u.status !== 'maintenance'
+        const dx = moving ? Math.sin(tick * 0.35 + i) * 3 : 0
+        const dy = moving ? Math.cos(tick * 0.29 + i * 2) * 3 : 0
+        return (
         <div
           key={i}
           className={u.status === 'online' ? 'map-dot' : ''}
           style={{
             position: 'absolute',
-            left: `${u.x}%`,
-            top: `${u.y}%`,
+            left: `${u.x + dx}%`,
+            top: `${u.y + dy}%`,
+            transition: 'left 1.5s linear, top 1.5s linear',
             width: '8px',
             height: '8px',
             borderRadius: '50%',
@@ -364,7 +392,8 @@ function MapDisplay({ tick }) {
             zIndex: 10,
           }}
         />
-      ))}
+        )
+      })}
 
       <div className="absolute bottom-2 left-2 flex gap-2">
         {[['#4CAF50', 'Online'], ['#FF8A00', 'Alerta'], ['#687177', 'Manutenção']].map(([c, l]) => (

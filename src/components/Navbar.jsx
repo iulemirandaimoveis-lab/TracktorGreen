@@ -50,6 +50,7 @@ export default function Navbar() {
 
   return (
     <header
+      data-theme={scrolled ? undefined : 'dark'}
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{
         background: scrolled ? 'var(--tg-nav-bg)' : 'rgba(10,10,10,0.6)',
