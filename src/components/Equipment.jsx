@@ -14,7 +14,13 @@ const EQUIPMENT = [
     application: 'Áreas verdes, taludes, terrenos inclinados e acessos de difícil entrada manual',
     benefit: 'Operação 100% remota eliminando exposição do operador em terrenos de risco',
     specs: ['Esteiras borracha', 'Motor diesel', 'Controle 500m', 'IP65'],
-    img: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&q=75',
+    gallery: [
+      { file: 'sag600-jardim', alt: 'Cortador remoto Tracktor Green com lâmina frontal em jardim residencial' },
+      { file: 'sag600-correntes-campo', alt: 'Cortador remoto Tracktor Green com mangual de correntes sobre gramado' },
+      { file: 'sag600-correntes-estudio', alt: 'Cortador remoto Tracktor Green com mangual de correntes — vista de estúdio', studio: true },
+      { file: 'sag600-superior', alt: 'Cortador remoto Tracktor Green — vista superior com motor e rádio-controle' },
+      { file: 'sag600-campo', alt: 'Cortador remoto Tracktor Green em campo aberto' },
+    ],
     highlight: true,
   },
   {
@@ -27,7 +33,11 @@ const EQUIPMENT = [
     application: 'Fundações, valas, obras civis de pequeno porte e espaços confinados',
     benefit: 'Alta potência em espaço reduzido — acessa onde retros convencionais não chegam',
     specs: ['3.5t', '360° giro', 'Balde 0.11m³', 'Profund. 3.2m'],
-    img: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=600&q=75',
+    gallery: [
+      { file: 'se35-cabine', alt: 'Mini escavadora Tracktor Green com cabine fechada em pátio industrial' },
+      { file: 'se35-canopy-preta', alt: 'Mini escavadora Tracktor Green preta com canopy — vista de estúdio', studio: true },
+      { file: 'se35-canopy-verde', alt: 'Mini escavadora Tracktor Green verde com canopy em rodovia' },
+    ],
     highlight: false,
   },
   {
@@ -92,7 +102,9 @@ const EQUIPMENT = [
     application: 'Compactação de solos, bases de pavimentação e aterros compactados',
     benefit: 'Vibração controlada e alta eficiência de compactação por passada',
     specs: ['1.2t', 'Vibratório', 'Largura 700mm', 'Motor Kohler'],
-    img: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=600&q=75',
+    gallery: [
+      { file: 'sy1200-patio', alt: 'Rolo compactador tandem Tracktor Green em pátio asfaltado' },
+    ],
     highlight: false,
   },
   {
@@ -105,7 +117,9 @@ const EQUIPMENT = [
     application: 'Transporte de materiais em terrenos sem acesso para equipamentos maiores',
     benefit: 'Esteiras garantem acesso a terrenos molhados, inclinados e sem pavimento',
     specs: ['500kg', 'Esteiras borracha', 'Caçamba basculante', 'Motor Honda'],
-    img: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=75',
+    gallery: [
+      { file: 'yh500-dumper', alt: 'Mini dumper de esteiras Tracktor Green com pá autocarregável — vista de estúdio', studio: true },
+    ],
     highlight: false,
   },
   {
@@ -135,6 +149,54 @@ const EQUIPMENT = [
     highlight: false,
   },
 ]
+
+
+const PHOTO_BASE = '/equipamentos/'
+
+/**
+ * Normaliza as imagens de um equipamento.
+ * - gallery: fotos próprias da marca (public/equipamentos, WebP 640px + full)
+ * - img: imagem ilustrativa de banco (placeholder até chegar a foto oficial)
+ */
+function getImages(eq) {
+  if (eq.gallery?.length) {
+    return eq.gallery.map((g) => ({
+      thumb: `${PHOTO_BASE}${g.file}-640.webp`,
+      full: `${PHOTO_BASE}${g.file}.webp`,
+      alt: g.alt,
+      studio: !!g.studio,
+      own: true,
+    }))
+  }
+  return [{ thumb: eq.img, full: eq.img, alt: eq.fullName, studio: false, own: false }]
+}
+
+/** Estilo do <img>: estúdio (fundo branco) é contido; foto própria sem filtro; banco é escurecido. */
+function imgStyle(image, dim) {
+  if (image.studio) return { objectFit: 'contain', padding: '8px' }
+  if (image.own) return { objectFit: 'cover', filter: dim ? 'brightness(0.85)' : 'none' }
+  return { objectFit: 'cover', filter: dim ? 'brightness(0.6) saturate(0.5)' : 'brightness(0.7) saturate(0.6)' }
+}
+
+const STUDIO_BG = 'linear-gradient(180deg, #F4F5F3 0%, #E5E5E5 100%)'
+
+function IllustrativeBadge() {
+  return (
+    <span
+      className="absolute bottom-2 right-2 px-1.5 py-0.5"
+      style={{
+        fontFamily: 'Space Mono',
+        fontSize: '7px',
+        letterSpacing: '0.12em',
+        color: 'rgba(230,230,234,0.75)',
+        background: 'rgba(12,15,12,0.6)',
+        borderRadius: '2px',
+      }}
+    >
+      IMAGEM ILUSTRATIVA
+    </span>
+  )
+}
 
 export default function Equipment() {
   const [filter, setFilter] = useState('Todos')
@@ -273,13 +335,15 @@ export default function Equipment() {
 
       {/* Detail modal */}
       {selected && (
-        <EquipmentModal eq={selected} onClose={() => setSelected(null)} />
+        <EquipmentModal key={selected.id} eq={selected} onClose={() => setSelected(null)} />
       )}
     </section>
   )
 }
 
 function EquipmentCard({ eq, onSelect }) {
+  const images = getImages(eq)
+  const cover = images[0]
   return (
     <div
       className="card-lift flex flex-col cursor-pointer"
@@ -292,21 +356,32 @@ function EquipmentCard({ eq, onSelect }) {
       onClick={onSelect}
     >
       {/* Image */}
-      <div className="relative h-44 overflow-hidden" style={{ background: '#0C0F0C' }}>
+      <div className="relative h-44 overflow-hidden" style={{ background: cover.studio ? STUDIO_BG : '#0C0F0C' }}>
         <img
-          src={eq.img}
+          src={cover.thumb}
           decoding="async"
           onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
-          alt={eq.name}
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-          style={{ filter: 'brightness(0.7) saturate(0.6)' }}
+          alt={cover.alt}
+          className="w-full h-full transition-transform duration-500 hover:scale-105"
+          style={imgStyle(cover)}
           loading="lazy"
         />
         {/* Overlay gradient */}
         <div
-          className="absolute inset-0"
-          style={{ background: 'linear-gradient(to top, rgba(25,31,26,0.9) 0%, transparent 50%)' }}
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: cover.studio
+            ? 'linear-gradient(to top, rgba(25,31,26,0.35) 0%, transparent 30%)'
+            : 'linear-gradient(to top, rgba(25,31,26,0.9) 0%, transparent 50%)' }}
         />
+        {!cover.own && <IllustrativeBadge />}
+        {images.length > 1 && (
+          <span
+            className="absolute bottom-2 left-3 px-1.5 py-0.5"
+            style={{ fontFamily: 'Space Mono', fontSize: '8px', letterSpacing: '0.12em', color: '#F0F0F0', background: 'rgba(12,15,12,0.6)', borderRadius: '2px' }}
+          >
+            {images.length} FOTOS
+          </span>
+        )}
         {/* Tag */}
         <div className="absolute top-3 left-3">
           <span
@@ -425,6 +500,9 @@ function EquipmentCard({ eq, onSelect }) {
 }
 
 function EquipmentModal({ eq, onClose }) {
+  const images = getImages(eq)
+  const [index, setIndex] = useState(0)
+  const current = images[index] ?? images[0]
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -442,16 +520,23 @@ function EquipmentModal({ eq, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Image */}
-        <div className="relative h-64 overflow-hidden">
+        <div className="relative h-64 sm:h-80 overflow-hidden" style={{ background: current.studio ? STUDIO_BG : '#0C0F0C' }}>
           <img
-            src={eq.img}
+            key={current.full}
+            src={current.full}
             decoding="async"
             onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
-            alt={eq.name}
-            className="w-full h-full object-cover"
-            style={{ filter: 'brightness(0.6) saturate(0.5)' }}
+            alt={current.alt}
+            className="w-full h-full"
+            style={imgStyle(current, true)}
           />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(25,31,26,1) 0%, transparent 60%)' }} />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: current.studio
+              ? 'linear-gradient(to top, rgba(25,31,26,0.5) 0%, transparent 25%)'
+              : 'linear-gradient(to top, rgba(25,31,26,1) 0%, transparent 60%)' }}
+          />
+          {!current.own && <IllustrativeBadge />}
           <button
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center"
@@ -473,6 +558,38 @@ function EquipmentModal({ eq, onClose }) {
             </span>
           </div>
         </div>
+
+        {images.length > 1 && (
+          <div className="flex gap-2 px-6 pt-4 overflow-x-auto scroll-x" role="tablist" aria-label={`Fotos do ${eq.name}`}>
+            {images.map((im, k) => (
+              <button
+                key={im.full}
+                role="tab"
+                aria-selected={k === index}
+                aria-label={`Foto ${k + 1} de ${images.length}`}
+                onClick={() => setIndex(k)}
+                className="flex-shrink-0 w-20 h-14 overflow-hidden transition-opacity"
+                style={{
+                  background: im.studio ? STUDIO_BG : '#0C0F0C',
+                  border: `1px solid ${k === index ? 'var(--tg-green)' : 'var(--tg-border-card)'}`,
+                  borderRadius: '2px',
+                  opacity: k === index ? 1 : 0.6,
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              >
+                <img
+                  src={im.thumb}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full"
+                  style={{ objectFit: im.studio ? 'contain' : 'cover' }}
+                />
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="p-6">
           <div className="flex items-start justify-between mb-4">
@@ -522,7 +639,7 @@ function EquipmentModal({ eq, onClose }) {
                     fontSize: '10px',
                     background: 'var(--tg-bg4)',
                     border: '1px solid var(--tg-border-card)',
-                    color: '#F0F0F0',
+                    color: 'var(--tg-text1)',
                     borderRadius: '2px',
                     letterSpacing: '0.05em',
                   }}
