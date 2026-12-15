@@ -99,10 +99,30 @@ export default function Telemetry() {
               <br />
               <span style={{ color: 'var(--tg-green)' }}>Telemetria</span>
             </h2>
-            <p className="max-w-md text-sm leading-relaxed" style={{ color: 'var(--tg-text2)' }}>
+            <div className="max-w-md flex flex-col gap-4">
+              <p className="max-w-md text-sm leading-relaxed" style={{ color: 'var(--tg-text2)' }}>
               Monitoramento em tempo real da frota completa. Métricas operacionais,
               alertas e localização — tudo em um único painel de controle.
             </p>
+              <a
+                href="/plataforma/"
+                className="inline-flex items-center gap-2 self-start"
+                style={{
+                  fontFamily: '"Barlow Condensed", sans-serif',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  padding: '11px 20px',
+                  background: '#4CAF50',
+                  color: '#0A0A0A',
+                  borderRadius: '2px',
+                  textDecoration: 'none',
+                }}
+              >
+                Abrir a plataforma completa · demo ao vivo →
+              </a>
+            </div>
           </div>
         </div>
 
