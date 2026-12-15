@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "@fontsource/barlow/300.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+
+/*
+ * TG//OS — tema escuro único (cockpit). Paleta de dados validada para superfície escura
+ * (dataviz validator: lightness, chroma, CVD, contraste — todos PASS).
+ */
+:root {
+  color-scheme: dark;
+  --p-bg: #070807;
+  --p-bg2: #0b0d0c;
+  --p-panel: #101211;
+  --p-panel2: #151816;
+  --p-line: rgba(255, 255, 255, 0.07);
+  --p-line2: rgba(255, 255, 255, 0.12);
+  --p-text0: #eef0ed;
+  --p-text1: #c3c8c4;
+  --p-text2: #8e958f;
+  --p-text3: #5f6661;
+  --p-green: #4caf50;
+  --p-green-dim: rgba(76, 175, 80, 0.1);
+  --p-green-mid: rgba(76, 175, 80, 0.22);
+  --p-orange: #ff8a00;
+
+  /* série categórica (ordem fixa) */
+  --viz-1: #4caf50;
+  --viz-2: #338ced;
+  --viz-3: #e76624;
+  --viz-4: #9887ef;
+  --viz-5: #e24d8b;
+
+  /* status (reservado, sempre com ícone + rótulo) */
+  --st-good: #4caf50;
+  --st-warning: #fbb315;
+  --st-serious: #f18a59;
+  --st-critical: #e5484d;
+  --st-neutral: #8e958f;
+
+  --p-radius: 14px;
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-body: "Barlow", sans-serif;
+  --font-mono: "Space Mono", monospace;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--p-bg);
+  color: var(--p-text0);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+  overflow: hidden;
+}
+
+::selection { background: var(--p-green-mid); }
+
+* { scrollbar-width: thin; scrollbar-color: #232825 transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #232825; border-radius: 3px; }
+
+/* em @layer components para que utilities do Tailwind (hidden, md:flex…) prevaleçam */
+@layer components {
+.p-panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.022), rgba(255,255,255,0.008));
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+}
+
+.p-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--p-text2);
+}
+
+.p-num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-mono { font-family: var(--font-mono); }
+
+.p-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--p-line2);
+  background: rgba(255,255,255,0.03);
+  color: var(--p-text0);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .12s ease;
+}
+.p-btn:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.2); }
+.p-btn:active { transform: scale(0.97); }
+.p-btn:focus-visible, .p-focus:focus-visible { outline: 2px solid var(--p-green); outline-offset: 2px; }
+.p-btn-primary { background: var(--p-green); border-color: var(--p-green); color: #06120a; font-weight: 600; }
+.p-btn-primary:hover { background: #5cc160; border-color: #5cc160; }
+.p-btn-danger { background: rgba(229,72,77,0.12); border-color: rgba(229,72,77,0.5); color: #ff8f92; }
+.p-btn-danger:hover { background: rgba(229,72,77,0.22); border-color: #e5484d; }
+.p-btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+.p-row { transition: background .15s ease; }
+.p-row:hover { background: rgba(255,255,255,0.03); }
+
+.p-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 22px; padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+  border: 1px solid var(--p-line2);
+  color: var(--p-text1);
+  white-space: nowrap;
+}
+}
+
+@keyframes p-pulse {
+  0% { transform: scale(1); opacity: .55; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+.p-pulse { transform-box: fill-box; transform-origin: center; animation: p-pulse 2s ease-out infinite; }
+
+@keyframes p-blink { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+.p-blink { animation: p-blink 1.6s ease-in-out infinite; }
+
+@keyframes p-sweep { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+.p-sweep { transform-origin: center; transform-box: fill-box; animation: p-sweep 6s linear infinite; }
+
+@keyframes p-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.p-in { animation: p-in .35s ease both; }
+
+@keyframes p-scan { from { transform: translateY(-100%) } to { transform: translateY(100%) } }
+.p-scan::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(76,175,80,0.08), transparent);
+  animation: p-scan 3.5s linear infinite;
+  pointer-events: none;
+}
+
+.p-noise {
+  background-image:
+    radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-pulse, .p-blink, .p-sweep, .p-in, .p-scan::after { animation: none !important; }
+}
+
+/* marca (TGSymbol usa estas variáveis) */
+:root { --tg-logo-bar: #ffffff; --tg-logo-text: #ffffff; --tg-logo-green: #4caf50; --tg-logo-tagline: rgba(255,255,255,0.3); }

@@ -20,6 +20,24 @@ Produção: https://tracktor-green.vercel.app
 
 **Stack:** Vite 8 · React 19 · Tailwind CSS 4 · three.js / R3F 9 · Motion 12 · Lenis · lucide-react.
 
+## Plataforma TG//OS — demo ao vivo (`/plataforma/`)
+
+Segunda entrada Vite, isolada do site (bundle próprio, `noindex`). Cockpit escuro com simulação determinística a 1 Hz.
+**Todos os dados, clientes e proprietários são simulados** — há faixa fixa informando isso.
+
+| Módulo | O que mostra |
+|---|---|
+| Visão geral | KPIs ao vivo, mapa GNSS, feed operacional, receita diária, estado da frota, mapa de calor de utilização |
+| Frota | 14 ativos com fotos oficiais, filtros, cards/tabela; ficha do ativo com comandos remotos (imobilizar, sirene, localizar, câmera, ECO, diagnóstico), gauges e telemetria |
+| Mapa & GPS | Zoom/arraste, rastros, geocercas por contrato, seguir ativo, replay de rota de até 10 min |
+| Manutenção | Preditiva (prob. de falha, janela, custo evitado), kanban de OS, saúde da frota, preventivas em 14 dias |
+| Receita | Diária/12 meses + projeção com faixa, por modelo, contratos, resultado por ativo, cascata da receita |
+| Proprietários | Portfólio por dono: capital, repasse, rentabilidade a.m., payback, extrato |
+| Segurança | Incidente ao vivo (violação de geocerca ~50 s após abrir) com imobilização, câmeras, regras, auditoria, RFID |
+| Inteligência | Recomendações aplicáveis, detecção de anomalia, previsão, copiloto com respostas sobre os dados ao vivo |
+
+Código em `src/platform/` (`data.js` modelo, `engine.js` motor puro, `store.jsx` estado ao vivo). Busca rápida: ⌘K / Ctrl+K.
+
 ## Rodando
 
 ```bash

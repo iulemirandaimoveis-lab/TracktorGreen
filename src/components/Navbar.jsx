@@ -119,6 +119,27 @@ export default function Navbar() {
         {/* Theme toggle — desktop */}
         <ThemeToggle className="hidden lg:flex" />
 
+        {/* Demo da plataforma */}
+        <a
+          href="/plataforma/"
+          className="hidden lg:flex items-center gap-2 focus:outline-none"
+          style={{
+            fontFamily: '"Barlow Condensed", sans-serif',
+            fontSize: '13px',
+            fontWeight: 700,
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            padding: '8px 14px',
+            border: '1px solid var(--tg-green-strong)',
+            color: 'var(--tg-green)',
+            borderRadius: '2px',
+            textDecoration: 'none',
+          }}
+        >
+          <span className="blink" style={{ width: 6, height: 6, borderRadius: 6, background: 'var(--tg-green)' }} />
+          Demo ao vivo
+        </a>
+
         {/* CTA */}
         <button
           onClick={() => handleNav('#contato')}
@@ -189,6 +210,25 @@ export default function Navbar() {
                 </li>
               )
             })}
+            <li className="px-5 pt-3">
+              <a
+                href="/plataforma/"
+                className="w-full py-3 flex items-center justify-center gap-2"
+                style={{
+                  fontFamily: '"Barlow Condensed", sans-serif',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  border: '1px solid var(--tg-green-strong)',
+                  color: 'var(--tg-green)',
+                  borderRadius: '2px',
+                  textDecoration: 'none',
+                }}
+              >
+                Demo da plataforma ao vivo
+              </a>
+            </li>
             <li className="px-5 pt-3 pb-5">
               <button
                 onClick={() => handleNav('#contato')}
